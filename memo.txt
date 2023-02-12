@@ -1,3 +1,5 @@
 php artisan make:model Calorie -m
 php artisan make:controller CalorieController --resource
-insert into calories (tgtdate,tgttimezone,tgtitem,tgtcalorie) values('2023-02-12',1,'カツ',1000);
+insert into calories (tgtdate,tgttimezone,tgtitem,tgtcalorie) values('2023-02-12',1,'ささみカツ',304);
+insert into calories (tgtdate,tgttimezone,tgtitem,tgtcalorie) values('2023-02-12',1,'つくね',540);
+insert into calories (tgtdate,tgttimezone,tgtitem,tgtcalorie) values('2023-02-12',1,'ご飯',194);
