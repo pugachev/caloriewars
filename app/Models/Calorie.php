@@ -8,4 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Calorie extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'tgtdate',
+        'tgttimezone',
+        'tgtitem',
+        'tgtcalorie',
+    ];
 }

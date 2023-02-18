@@ -15,12 +15,14 @@
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
+    <link rel="shortcut icon" href="{{ asset('/favicon.png') }}">
 
     {{-- 追加する --}}
-    <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
     <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
     <script src="{{ asset('js/bootstrap.min.js') }}" defer></script>
+    <script src="{{ asset('js/main.js') }}" defer></script>
 
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
@@ -76,20 +78,20 @@
               <form class="form-inline my-2 my-lg-0" action="index.php" method="post">
                 <span class="mx-1" style="color:#fff;">開始日付</span>
                 <?php if(isset($seracharray["from"]) && $seracharray["from"]) : ?>
-                <input type="text" class="input-sm form-control datepicker" name="from" value='<?php echo $seracharray["from"]; ?>'>
+                <input type="text" class="input-sm form-control datepicker mr-sm-2" name="from" value='<?php echo $seracharray["from"]; ?>'>
                 <?php else : ?>
-                <input type="text" class="input-sm form-control datepicker" name="from">
+                <input type="text" class="input-sm form-control datepicker mr-sm-2" name="from">
                 <?php endif; ?>
                 <span class="mx-1" style="color:#fff;">終了日付</span>
                 <?php if(isset($seracharray["to"]) && $seracharray["to"]) : ?>
-                <input type="text" class="input-sm form-control datepicker" name="to" value='<?php echo $seracharray["to"]; ?>'>
+                <input type="text" class="input-sm form-control datepicker mr-sm-2" name="to" value='<?php echo $seracharray["to"]; ?>'>
                 <?php else : ?>
-                <input type="text" class="input-sm form-control datepicker" name="to">
+                <input type="text" class="input-sm form-control datepicker mr-sm-2" name="to">
                 <?php endif; ?>
                 <?php if(isset($seracharray["searchword"]) && $seracharray["searchword"]) : ?>
-                  <input class="form-control mr-sm-2 ml-1" type="search" placeholder="検索" name="searchword" aria-label="検索" value='<?php echo $seracharray["searchword"]; ?>'>
+                  <input class="form-control mr-sm-2" type="search" placeholder="検索" name="searchword" aria-label="検索" value='<?php echo $seracharray["searchword"]; ?>'>
                 <?php else : ?>
-                  <input class="form-control mr-sm-2 ml-1" type="search" placeholder="検索" name="searchword" aria-label="検索">
+                  <input class="form-control mr-sm-2" type="search" placeholder="検索" name="searchword" aria-label="検索">
                 <?php endif; ?>
                 <input type="hidden" name="hSearch" value="hSearch">
                 <button class="btn btn-info my-2 my-sm-0" style="color:#fff;" type="submit">検索</button>

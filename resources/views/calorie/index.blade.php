@@ -2,55 +2,44 @@
 @section('content')
 
 @if(session('message'))
-<div class="alert alert-success">{{session('message')}}</div>
+<div id="alert" class="alert alert-success">{{session('message')}}</div>
 @endif
 
+
 <div class="mx-auto col-12" style="text-align:center;">
-    <div><h3>Amazonに金遣いすぎやろ</h3></div>
+    <div><h3>食べすぎやろ</h3></div>
   </div>
-  <div class="mx-auto col-12" style="text-align:center;">
+  <div class="mx-auto col-3" style="text-align:center;">
 
   <div class="table-responsive-sm text-nowrap">
       <table class="table table-striped">
           <thead>
               <tr>
-                  <th class="text-center">#</th>
                   <th class="text-center">日付</th>
-                  <th class="text-center">項目</th>
-                  <th class="text-center">値段</th>
-                  <th class="text-center">編集</th>
-                  <th class="text-center">削除</th>
+                  <th class="text-center">熱量合計</th>
+                  <th class="text-center">詳細</th>
               </tr>
           </thead>
           <tbody>
               <?php
                 foreach($results as $result){
+                    $tmpdate = date('Y-m-d',strtotime($result->tgtdate));
                     echo '<tr>';
-                    echo '<td>' . $result['id'] . '</td>';
-                    echo '<td>' . date('Y-m-d',strtotime($result['tgtdate'])).'</td>';
-                    echo '<td>' . $result['exitem'].'</td>';
-                    echo '<td class="text-right">'.$result['tgttimezone'].'</td>';
-                    echo '<td class="text-right">'.$result['tgtitem'].'</td>';
-                    echo '<td class="text-right">'.$result['tgtcalorie'].'</td>';
-                    echo '<td class="text-center">';
-                    echo '<button type="button" class="btn btn-primary" data-toggle="modal" onclick="row_updatedata(this)" data-id="'.$result['id'].'"data-target="#dataUpdate" data-exdate="'.date('Y-m-d',strtotime($result['exdate'])).'" data-exitem="'.$result['exitem'] .'" data-exprice="'.$result['exprice'].'">';
-                    echo '編集';
-                    echo '</button>';
-                    echo '</td>';
-                    echo '<td class="text-center">';
-                    echo '<button type="button" class="btn btn-danger" data-toggle="modal" onclick="row_deletedata(this)" data-id="'.$result['id'].'"data-target="#dataDelete" data-exdate="'.date('Y-m-d',strtotime($result['exdate'])).'" data-exitem="'.$result['exitem'] .'" data-exprice="'.$result['exprice'].'">';
-                    echo '削除';
-                    echo '</button>';
-                    echo '</td>';
+                    echo '<td>' . date('Y-m-d',strtotime($result->tgtdate)).'</td>';
+                    echo '<td class="text-center">'.$result->sumcolorie.'</td>';
+                    echo '<td class="text-center"><a class="btn btn-primary" href="./calorie/show/'.$tmpdate.'">詳細</a></td>';
                     echo '</tr>';
                 }
               ?>
           </tbody>
       </table>
+    <div class="d-flex justify-content-center mt-5">
+        {!! $results->links() !!}
+    </div>
 </div>
 <!-- Optional JavaScript -->
 <!-- jQuery first, then Popper.js, then Bootstrap JS -->
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js" integrity="sha384-OgVRvuATP1z7JjHLkuOU7Xw704+h835Lr+6QL9UvYjZE3Ipu6Tp75j7Bh/kR0JKI" crossorigin="anonymous"></script>
 <!-- bootstrap-datepicker -->
@@ -59,34 +48,11 @@
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ja.min.js"></script>
 <script type="text/javascript">
   $(function(){
-
+    setTimeout(function () {
+        //保存後に画面がリダイレクトされることを利用している
+        $('#alert').fadeOut(3000);
+    }, 3000);
   });
-  function row_updatedata(data) {
-    let id = data.dataset.id;
-    let exdate =data.dataset.exdate;
-    let exitem = data.dataset.exitem;
-    let exprice = data.dataset.exprice;
-    $('#dataUpdate').on('show.bs.modal', function(e) {
-      var modal = $(this);
-      modal.find('#exdate').val(exdate);
-      modal.find('#exitem').val(exitem);
-      modal.find('#exprice').val(exprice);
-      modal.find('#hiddenid').val(id);
-    })
-  }
-  function row_deletedata(data) {
-    let id = data.dataset.id;
-    let exdate =data.dataset.exdate;
-    let exitem = data.dataset.exitem;
-    let exprice = data.dataset.exprice;
-    $('#dataDelete').on('show.bs.modal', function(e) {
-      var modal = $(this);
-      modal.find('#exdate').val(exdate);
-      modal.find('#exitem').val(exitem);
-      modal.find('#exprice').val(exprice);
-      modal.find('#hiddenid').val(id);
-    })
-  }
 
   $('.datepicker').datepicker({
     // オプションを設定
@@ -106,22 +72,26 @@
       <span aria-hidden="true">&times;</span>
     </button>
   </div>
-  <form action="index.php" method="post">
+  <form method="post" action="{{route('calorie.store')}}" enctype="multipart/form-data">
+    @csrf
     <div class="modal-body">
       <div class="mb-1">
         <span>日付</span>
-        <input type="text" id="exdate" name="exdate">
+        <input type="text" id="tgtdate" name="tgtdate">
+      </div>
+      <div class="mb-1">
+        <span>時間</span>
+        <input type="text" id="tgttimezone" name="tgttimezone">
       </div>
       <div class="mb-1">
         <span>項目</span>
-        <input type="text" id="exitem" name="exitem">
+        <input type="text" id="tgtitem" name="tgtitem">
       </div>
       <div class="mb-1">
-        <span>値段</span>
-        <input type="text" id="exprice" name="exprice">
+        <span>熱量</span>
+        <input type="text" id="tgtcalorie" name="tgtcalorie">
       </div>
     </div>
-    <input type="hidden" name="hCreate" value="hCreate">
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" data-dismiss="modal">閉じる</button>
       <button type="submit" class="btn btn-primary">保存</button>
@@ -140,23 +110,27 @@
       <span aria-hidden="true">&times;</span>
     </button>
   </div>
-  <form action="index.php" method="post">
+  <form method="post" action="{{route('calorie.update')}}" enctype="multipart/form-data">
+    @csrf
     <div class="modal-body">
-      <div class="mb-1">
-        <span>日付</span>
-        <input type="text" id="exdate" name="exdate" value="">
+        <div class="mb-1">
+          <span>日付</span>
+          <input type="text" id="tgtdate" name="tgtdate">
+        </div>
+        <div class="mb-1">
+          <span>時間</span>
+          <input type="text" id="tgttimezone" name="tgttimezone">
+        </div>
+        <div class="mb-1">
+          <span>項目</span>
+          <input type="text" id="tgtitem" name="tgtitem">
+        </div>
+        <div class="mb-1">
+          <span>値段</span>
+          <input type="text" id="tgtcalorie" name="tgtcalorie">
+        </div>
       </div>
-      <div class="mb-1">
-        <span>項目</span>
-        <input type="text" id="exitem" name="exitem" value="">
-      </div>
-      <div class="mb-1">
-        <span>値段</span>
-        <input type="text" id="exprice" name="exprice" value="">
-      </div>
-      <input type="hidden" name="hiddenid" id="hiddenid" value="">
-    </div>
-    <input type="hidden" name="hUpdate" value="hUpdate">
+      <input type="hidden" name="updateId" id="updateId" value="">
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" data-dismiss="modal">閉じる</button>
       <button type="submit" class="btn btn-primary">保存</button>
@@ -175,23 +149,29 @@
       <span aria-hidden="true">&times;</span>
     </button>
   </div>
-  <form action="index.php" method="post">
+  <form method="post" action="{{route('calorie.destroy')}}" enctype="multipart/form-data">
+    @csrf
     <div class="modal-body">
-      <div class="mb-1">
-        <span>日付</span>
-        <input type="text" id="exdate" name="exdate" value="" disabled="disabled">
-      </div>
-      <div class="mb-1">
-        <span>項目</span>
-        <input type="text" id="exitem" name="exitem" value="" disabled="disabled">
-      </div>
-      <div class="mb-1">
-        <span>値段</span>
-        <input type="text" id="exprice" name="exprice" value="" disabled="disabled">
-      </div>
-      <input type="hidden" name="hiddenid" id="hiddenid" value="">
+        <div class="modal-body">
+            <div class="mb-1">
+              <span>日付</span>
+              <input type="text" id="tgtdate" name="tgtdate" disabled="readonly">
+            </div>
+            <div class="mb-1">
+              <span>時間</span>
+              <input type="text" id="tgttimezone" name="tgttimezone" disabled="readonly">
+            </div>
+            <div class="mb-1">
+              <span>項目</span>
+              <input type="text" id="tgtitem" name="tgtitem" disabled="readonly">
+            </div>
+            <div class="mb-1">
+              <span>値段</span>
+              <input type="text" id="tgtcalorie" name="tgtcalorie" disabled="readonly">
+            </div>
+        </div>
     </div>
-    <input type="hidden" name="hDelete" value="hDelete">
+    <input type="hidden" name="deleteId" id="deleteId" value="">
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" data-dismiss="modal">閉じる</button>
       <button type="submit" class="btn btn-danger">削除</button>
