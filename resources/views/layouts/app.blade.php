@@ -65,7 +65,7 @@
 <body>
     <div id="app">
         <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-            <a class="navbar-brand" href="#">Navbar</a>
+            <a class="navbar-brand" href="../">一覧画面</a>
             <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
               <span class="navbar-toggler-icon"></span>
             </button>
@@ -75,30 +75,17 @@
                   <a class="nav-link" href="#" data-toggle="modal" data-target="#dataCreate">新規作成<span class="sr-only">(current)</span></a>
                 </li>
               </ul>
-              <form class="form-inline my-2 my-lg-0" action="index.php" method="post">
+              <form method="post" action="{{route('calorie.search')}}" class="form-inline my-2 my-lg-0">
+                {{ csrf_field() }}
                 <span class="mx-1" style="color:#fff;">開始日付</span>
-                <?php if(isset($seracharray["from"]) && $seracharray["from"]) : ?>
-                <input type="text" class="input-sm form-control datepicker mr-sm-2" name="from" value='<?php echo $seracharray["from"]; ?>'>
-                <?php else : ?>
                 <input type="text" class="input-sm form-control datepicker mr-sm-2" name="from">
-                <?php endif; ?>
                 <span class="mx-1" style="color:#fff;">終了日付</span>
-                <?php if(isset($seracharray["to"]) && $seracharray["to"]) : ?>
-                <input type="text" class="input-sm form-control datepicker mr-sm-2" name="to" value='<?php echo $seracharray["to"]; ?>'>
-                <?php else : ?>
                 <input type="text" class="input-sm form-control datepicker mr-sm-2" name="to">
-                <?php endif; ?>
-                <?php if(isset($seracharray["searchword"]) && $seracharray["searchword"]) : ?>
-                  <input class="form-control mr-sm-2" type="search" placeholder="検索" name="searchword" aria-label="検索" value='<?php echo $seracharray["searchword"]; ?>'>
-                <?php else : ?>
-                  <input class="form-control mr-sm-2" type="search" placeholder="検索" name="searchword" aria-label="検索">
-                <?php endif; ?>
-                <input type="hidden" name="hSearch" value="hSearch">
+                <input class="form-control mr-sm-2" type="search" placeholder="検索" name="searchword" aria-label="検索">
                 <button class="btn btn-info my-2 my-sm-0" style="color:#fff;" type="submit">検索</button>
               </form>
             </div>
         </nav>
-
         <main class="py-4">
             @yield('content')
         </main>

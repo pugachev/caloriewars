@@ -14,8 +14,6 @@ class CalorieController extends Controller
      */
     public function index()
     {
-
-
         $results = DB::table('calories')  //＄groupsは変数にいれてるだけ
              ->select('calories.tgtdate as tgtdate', DB::raw("sum(calories.tgtcalorie) as sumcolorie"))
              ->groupBy('calories.tgtdate')
@@ -60,7 +58,7 @@ class CalorieController extends Controller
      */
     public function show($tgtdate)
     {
-        $results = DB::table('calories')  //＄groupsは変数にいれてるだけ
+        $results = DB::table('calories')
              ->select('id','tgtdate','tgttimezone','tgtitem','tgtcalorie')
              ->where('tgtdate',$tgtdate)
              ->paginate(10);
@@ -112,5 +110,62 @@ class CalorieController extends Controller
         $tmpdate = $calorie->tgtdate;
         $calorie->delete();
         return redirect()->route('calorie.show', ['tgtdate' => $tmpdate])->with('message', 'データを更新しました');
+    }
+
+    public function search(Request $request) {
+        $results="";
+        if(isset($request->searchword) && !empty($request->searchword)){
+            if((isset($request->from) && !empty($request->from)) && (isset($request->to) && !empty($request->to))){
+                $results = DB::table('calories')
+                    ->select('id','tgtdate','tgttimezone','tgtitem','tgtcalorie')
+                    ->where('tgtitem',$request->searchword)
+                    ->whereBetween('tgtdate',[$request->from,$request->to])
+                    ->paginate(10);
+            }
+            else if(isset($request->from) && !empty($request->from)){
+            $results = DB::table('calories')
+                ->select('id','tgtdate','tgttimezone','tgtitem','tgtcalorie')
+                ->where([
+                    'tgtdate','>=',$request->from,
+                    'tgtitem','=',$request->searchword
+                ])
+                ->paginate(10);
+            }
+            else if(isset($request->to) && !empty($request->to)){
+            $results = DB::table('calories')
+                ->select('id','tgtdate','tgttimezone','tgtitem','tgtcalorie')
+                ->where([
+                    'tgtdate','=<',$request->to,
+                    'tgtitem','=',$request->searchword
+                ])
+                ->paginate(10);
+            }else{
+            $results = DB::table('calories')
+                ->select('id','tgtdate','tgttimezone','tgtitem','tgtcalorie')
+                ->where('tgtitem',$request->searchword)
+                ->paginate(10);
+            }
+        }else{
+            if((isset($request->from) && !empty($request->from)) && (isset($request->to) && !empty($request->to))){
+                $results = DB::table('calories')
+                    ->select('id','tgtdate','tgttimezone','tgtitem','tgtcalorie')
+                    ->whereBetween('tgtdate',[$request->from,$request->to])
+                    ->paginate(10);
+            }
+            else if(isset($request->from) && !empty($request->from)){
+                $results = DB::table('calories')
+                    ->select('id','tgtdate','tgttimezone','tgtitem','tgtcalorie')
+                    ->where('tgtdate','>=',$request->from)
+                    ->paginate(10);
+            }
+            else if(isset($request->to) && !empty($request->to)){
+                $results = DB::table('calories')
+                    ->select('id','tgtdate','tgttimezone','tgtitem','tgtcalorie')
+                    ->where('tgtdate','=<',$request->from)
+                    ->paginate(10);
+            }
+        }
+
+        return view('calorie.detail', compact('results'));
     }
 }

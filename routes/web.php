@@ -18,6 +18,7 @@ Route::get('/calorie/show/{tgtdate}', [App\Http\Controllers\CalorieController::c
 Route::post('/calorie/store', [App\Http\Controllers\CalorieController::class, 'store'])->name('calorie.store');
 Route::post('/calorie/update', [App\Http\Controllers\CalorieController::class, 'update'])->name('calorie.update');
 Route::post('/calorie/destroy', [App\Http\Controllers\CalorieController::class, 'destroy'])->name('calorie.destroy');
+Route::post('/calorie/search', [App\Http\Controllers\CalorieController::class, 'search'])->name('calorie.search');
 Auth::routes();
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
