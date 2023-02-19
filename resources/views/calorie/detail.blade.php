@@ -5,6 +5,23 @@
 <div id="alert" class="alert alert-success">{{session('message')}}</div>
 @endif
 
+<?php
+if(isset($from) && !empty($from)){
+    $rcvfrom = "'".date('Y/m/d',strtotime($from))."'";
+}else{
+    $rcvfrom ="";
+}
+if(isset($to) && !empty($to)){
+    $rcvto =  "'".date('Y/m/d',strtotime($to))."'";
+}else{
+    $rcvto ="";
+}
+if(isset($searchword) && !empty($searchword)){
+    $rcvsearchword = $searchword;
+}else{
+    $rcvsearchword ="";
+}
+?>
 
 <div class="mx-auto col-12" style="text-align:center;">
     <div><h3>食べすぎやろ</h3></div>
@@ -26,6 +43,7 @@
           </thead>
           <tbody>
               <?php
+              if(isset($results) && !empty($results)){
                 foreach($results as $result){
                     echo '<tr>';
                     echo '<td>' . $result->id.'</td>';
@@ -45,6 +63,10 @@
                     echo '</td>';
                     echo '</tr>';
                 }
+              }else{
+                echo "データなし";
+              }
+
               ?>
           </tbody>
       </table>
@@ -67,6 +89,10 @@
         //保存後に画面がリダイレクトされることを利用している
         $('#alert').fadeOut(3000);
     }, 3000);
+
+    $('#from').val(<?php echo $rcvfrom; ?>);
+    $('#to').val(<?php echo $rcvto; ?>);
+    $('#searchword').val(<?php echo $rcvsearchword; ?>);
   });
   function row_updatedata(data) {
     let id = data.dataset.id;

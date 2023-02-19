@@ -27,7 +27,7 @@
                     echo '<tr>';
                     echo '<td>' . date('Y-m-d',strtotime($result->tgtdate)).'</td>';
                     echo '<td class="text-center">'.$result->sumcolorie.'</td>';
-                    echo '<td class="text-center"><a class="btn btn-primary" href="./calorie/show/'.$tmpdate.'">詳細</a></td>';
+                    echo '<td class="text-center"><a class="btn btn-primary" href='.url("/calorie/show/$tmpdate").'">詳細</a></td>';
                     echo '</tr>';
                 }
               ?>

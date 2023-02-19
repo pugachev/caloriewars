@@ -65,7 +65,7 @@
 <body>
     <div id="app">
         <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-            <a class="navbar-brand" href="../">一覧画面</a>
+            <a class="navbar-brand" href="{{route('calorie')}}">一覧画面</a>
             <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
               <span class="navbar-toggler-icon"></span>
             </button>
@@ -78,10 +78,10 @@
               <form method="post" action="{{route('calorie.search')}}" class="form-inline my-2 my-lg-0">
                 {{ csrf_field() }}
                 <span class="mx-1" style="color:#fff;">開始日付</span>
-                <input type="text" class="input-sm form-control datepicker mr-sm-2" name="from">
+                <input type="text" class="input-sm form-control datepicker mr-sm-2" id="from" name="from" value="{{old('from')}}">
                 <span class="mx-1" style="color:#fff;">終了日付</span>
-                <input type="text" class="input-sm form-control datepicker mr-sm-2" name="to">
-                <input class="form-control mr-sm-2" type="search" placeholder="検索" name="searchword" aria-label="検索">
+                <input type="text" class="input-sm form-control datepicker mr-sm-2" id="to" name="to" value="{{old('to')}}">
+                <input class="form-control mr-sm-2" type="search" placeholder="検索" id="searchword" name="searchword" value="{{old('searchword')}}" aria-label="検索">
                 <button class="btn btn-info my-2 my-sm-0" style="color:#fff;" type="submit">検索</button>
               </form>
             </div>
