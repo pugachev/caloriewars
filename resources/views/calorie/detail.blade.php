@@ -48,7 +48,13 @@ if(isset($searchword) && !empty($searchword)){
                     echo '<tr>';
                     echo '<td>' . $result->id.'</td>';
                     echo '<td>' . date('Y-m-d',strtotime($result->tgtdate)).'</td>';
-                    echo '<td class="text-center">'.$result->tgttimezone.'</td>';
+                    if($result->tgttimezone==0){
+                        echo '<td class="text-center">朝</td>';
+                    }else if($result->tgttimezone==1){
+                        echo '<td class="text-center">昼</td>';
+                    }else if($result->tgttimezone==2){
+                        echo '<td class="text-center">夜</td>';
+                    }
                     echo '<td class="text-center">'.$result->tgtitem.'</td>';
                     echo '<td class="text-center">'.$result->tgtcalorie.'</td>';
                     echo '<td class="text-center">';

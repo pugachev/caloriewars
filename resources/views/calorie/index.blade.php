@@ -8,15 +8,18 @@
 
 <div class="mx-auto col-12" style="text-align:center;">
     <div><h3>食べすぎやろ</h3></div>
+</div>
+<div class="mx-auto col-12 d-flex flex-row justify-content-center">
+    <div class="mr-2"><h4><small>目標:<strong>1600kcal</strong></small></h4></div>
   </div>
-  <div class="mx-auto col-3" style="text-align:center;">
-
-  <div class="table-responsive-sm text-nowrap">
+<div class="mx-auto col-3" style="text-align:center;">
+    <div class="table-responsive-sm text-nowrap">
       <table class="table table-striped">
           <thead>
               <tr>
                   <th class="text-center">日付</th>
                   <th class="text-center">熱量合計</th>
+                  <th class="text-center">目標との差分</th>
                   <th class="text-center">詳細</th>
               </tr>
           </thead>
@@ -27,12 +30,18 @@
                     echo '<tr>';
                     echo '<td>' . date('Y-m-d',strtotime($result->tgtdate)).'</td>';
                     echo '<td class="text-center">'.$result->sumcolorie.'</td>';
-                    echo '<td class="text-center"><a class="btn btn-primary" href='.url("/calorie/show/$tmpdate").'">詳細</a></td>';
+                    if((intval(1600)-intval($result->sumcolorie))>=0){
+                        echo '<td class="text-center" style="color:blue;font-weight:bold;">'.(intval(1600)-intval($result->sumcolorie)).'</td>';
+                    }else{
+                        echo '<td class="text-center" style="color:red;font-weight:bold;">'.(intval(1600)-intval($result->sumcolorie)).'</td>';
+                    }
+                    echo '<td class="text-center"><a class="btn btn-primary" href='.url("/calorie/show/$tmpdate").'>詳細</a></td>';
                     echo '</tr>';
                 }
               ?>
           </tbody>
       </table>
+    </div>
     <div class="d-flex justify-content-center mt-5">
         {!! $results->links() !!}
     </div>
