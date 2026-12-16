@@ -1,0 +1,40 @@
+# Lightsail(Docker)向け構成
+# 既存コンテナとの競合回避:
+#   - moneybattle_app が 8088 を使用中 -> caloriewars は 8090 を使用
+#   - openseat-mysql-1 が 3306 を公開中 -> caloriewars-db はホスト公開しない(コンテナ内通信のみ)
+#
+# 変数は同ディレクトリの .env(Laravel用)から読み込まれる。
+# 使い方は DEPLOY_LIGHTSAIL.md を参照。
+
+services:
+  app:
+    build:
+      context: .
+    container_name: caloriewars-app
+    restart: unless-stopped
+    ports:
+      - "8090:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  db:
+    image: mysql:8.0
+    container_name: caloriewars-db
+    restart: unless-stopped
+    # ホスト側ポートは公開しない(3306はopenseat-mysqlが使用中のため)
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${DB_DATABASE:-caloriewars}
+      MYSQL_USER: ${DB_USERNAME:-caloriewars}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-changeme}
+    volumes:
+      - caloriewars_db:/var/lib/mysql
+      # 初回起動時のみ docker/mysql/init 内の *.sql を自動インポート
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  caloriewars_db:
