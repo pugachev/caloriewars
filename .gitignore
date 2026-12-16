@@ -1,15 +1,26 @@
-/node_modules
-/public/hot
-/public/storage
-/storage/*.key
-/vendor
+/vendor/
+/node_modules/
+
+# 環境設定（機密情報を含むためコミットしない）
 .env
-.env.backup
-.phpunit.result.cache
-docker-compose.override.yml
-Homestead.json
-Homestead.yaml
+.env_*
+
+# バックアップ類
+*.bak
+*.bak20*
+*.bak2050*
+/app.bak*/
+/public.bak*/
+/resources.bak*/
+/routes.bak*/
+/storage.bak*/
+/vendor.bak*/
+
+# DBダンプ（個人データを含むため別途サーバへ転送）
+*.sql
+
+# その他
+*.zip
+.DS_Store
 npm-debug.log
 yarn-error.log
-/.idea
-/.vscode

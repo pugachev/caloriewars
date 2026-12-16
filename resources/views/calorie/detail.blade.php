@@ -21,11 +21,44 @@ if(isset($searchword) && !empty($searchword)){
 }else{
     $rcvsearchword ="";
 }
+
+$cate_data="";
+//戻りがオブジェクト型
+foreach($categories as $val){
+    $cate_data .= "<option value='". $val->cateid;
+    $cate_data .= "'>". $val->catename. "</option>";
+}
 ?>
 
 <div class="mx-auto col-12" style="text-align:center;">
     <div><h3>食べすぎやろ</h3></div>
+    <div class="d-flex justify-content-between align-items-center">
+        <a href="{{ route('calorie.show', ['tgtdate' => \Carbon\Carbon::parse($tgtdate)->subDay()->format('Y-m-d')]) }}" class="btn btn-secondary">前日</a>
+        <h4>
+            <?php echo $tgtdate; ?>
+            <?php
+                if($weekday=="日"){
+                    echo ' <span style="color:red;font-weight:bold;"> ('.$weekday.') </span>';
+                }else if($weekday=="土"){
+                    echo ' <span style="color:blue;font-weight:bold;"> ('.$weekday.') </span>';
+                }else{
+                    echo ' <span> ('.$weekday.') </span>';
+                }
+            ?>
+        </h4>
+        <a href="{{ route('calorie.show', ['tgtdate' => \Carbon\Carbon::parse($tgtdate)->addDay()->format('Y-m-d')]) }}" class="btn btn-secondary">翌日</a>
+    </div>
+    <div class="d-flex flex-row bd-highlight justify-content-center">
+        <div class="p-2 bd-highlight">実熱量合計:<strong><?php echo $totalcaloriesum; ?></strong></div>
+        <div class="p-2 bd-highlight">実運動量合計:<strong><?php echo $totalconsumptionsum; ?></strong></div>
+        <?php if(intval($totalcaloriesum)>(intval($totalconsumptionsum))): ?>
+            <div class="p-2 bd-highlight">計算済熱量合計:<strong style="color:red"><?php echo intval($totalcaloriesum)-(intval(1450)+intval($totalconsumptionsum)); ?></strong></div>
+        <?php else : ?>
+            <div class="p-2 bd-highlight">計算済熱量合計:<strong><?php echo intval($totalcaloriesum)-(intval($totalconsumptionsum)); ?></strong></div>
+        <?php endif; ?>
+      </div>
   </div>
+
   <div class="mx-auto col-12" style="text-align:center;">
 
   <div class="table-responsive-sm text-nowrap">
@@ -35,6 +68,7 @@ if(isset($searchword) && !empty($searchword)){
                   <th class="text-center">#</th>
                   <th class="text-center">日付</th>
                   <th class="text-center">時間帯</th>
+                  <th class="text-center">カテゴリ</th>
                   <th class="text-center">項目</th>
                   <th class="text-center">熱量</th>
                   <th class="text-center">編集</th>
@@ -55,15 +89,16 @@ if(isset($searchword) && !empty($searchword)){
                     }else if($result->tgttimezone==2){
                         echo '<td class="text-center">夜</td>';
                     }
+                    echo '<td>' . $result->catename.'</td>';
                     echo '<td class="text-center">'.$result->tgtitem.'</td>';
                     echo '<td class="text-center">'.$result->tgtcalorie.'</td>';
                     echo '<td class="text-center">';
-                    echo '<button type="button" class="btn btn-primary" data-toggle="modal" onclick="row_updatedata(this)" data-id="'.$result->id.'"data-target="#dataUpdate" data-tgtdate="'.date('Y-m-d',strtotime($result->tgtdate)).'" data-tgttimezone="'.$result->tgttimezone .'" data-tgtitem="'.$result->tgtitem.'" data-tgtcalorie="'.$result->tgtcalorie.'">';
+                    echo '<button type="button" class="btn btn-primary" data-toggle="modal" onclick="row_updatedata(this)" data-id="'.$result->id.'"data-target="#dataUpdate" data-tgtdate="'.date('Y-m-d',strtotime($result->tgtdate)).'" data-tgttimezone="'.$result->tgttimezone .'" data-tgtitem="'.$result->tgtitem.'" data-tgtcalorie="'.$result->tgtcalorie.'" data-tgtcategory="'.$result->cateid.'">';
                     echo '編集';
                     echo '</button>';
                     echo '</td>';
                     echo '<td class="text-center">';
-                    echo '<button type="button" class="btn btn-danger" data-toggle="modal" onclick="row_deletedata(this)" data-id="'.$result->id.'"data-target="#dataDelete" data-tgtdate="'.date('Y-m-d',strtotime($result->tgtdate)).'" data-tgttimezone="'.$result->tgttimezone .'" data-tgtitem="'.$result->tgtitem.'" data-tgtcalorie="'.$result->tgtcalorie.'">';
+                    echo '<button type="button" class="btn btn-danger" data-toggle="modal" onclick="row_deletedata(this)" data-id="'.$result->id.'"data-target="#dataDelete" data-tgtdate="'.date('Y-m-d',strtotime($result->tgtdate)).'" data-tgttimezone="'.$result->tgttimezone .'" data-tgtitem="'.$result->tgtitem.'" data-tgtcalorie="'.$result->tgtcalorie.'" data-tgtcategory="'.$result->cateid.'">';
                     echo '削除';
                     echo '</button>';
                     echo '</td>';
@@ -96,39 +131,62 @@ if(isset($searchword) && !empty($searchword)){
         $('#alert').fadeOut(3000);
     }, 3000);
 
+    $('.datepicker.datepicker-dropdown').datepicker({
+        beforeShow: function(input, inst){
+            setTimeout(function(){
+                $('#tgtdate')
+                    .css(
+                        'z-index',
+                        String(parseInt($(input).parents('.modal').css('z-index'),10) + 1)
+                    );
+            },0);
+        }
+    });
+
     $('#from').val(<?php echo $rcvfrom; ?>);
     $('#to').val(<?php echo $rcvto; ?>);
     $('#searchword').val(<?php echo $rcvsearchword; ?>);
+
+    $('.datepicker.datepicker-dropdown').datepicker({
+        language:'ja', // 日本語化
+        format: 'yyyy/mm/dd', // 日付表示をyyyy/mm/ddにフォーマット
+    });
+
   });
   function row_updatedata(data) {
     let id = data.dataset.id;
     let tgtdate =data.dataset.tgtdate;
     let tgttimezone = data.dataset.tgttimezone;
+    let tgtcategory = data.dataset.tgtcategory;
     let tgtitem = data.dataset.tgtitem;
     let tgtcalorie = data.dataset.tgtcalorie;
     $('#updateId').val(id);
+    var modal = $(this);
     $('#dataUpdate').on('show.bs.modal', function(e) {
       var modal = $(this);
-      modal.find('#tgtdate').val(tgtdate);
-      modal.find('#tgttimezone').val(tgttimezone);
-      modal.find('#tgtitem').val(tgtitem);
-      modal.find('#tgtcalorie').val(tgtcalorie);
-    })
+      modal.find('#utgtdate').val(tgtdate);
+      modal.find('#utgttimezone').val(tgttimezone);
+      modal.find('#utgtcategory').val(tgtcategory);
+      modal.find('#utgtitem').val(tgtitem);
+      modal.find('#utgtcalorie').val(tgtcalorie);
+    });
   }
   function row_deletedata(data) {
     let id = data.dataset.id;
     let tgtdate =data.dataset.tgtdate;
     let tgttimezone = data.dataset.tgttimezone;
+    let tgtcategory = data.dataset.tgtcategory;
     let tgtitem = data.dataset.tgtitem;
     let tgtcalorie = data.dataset.tgtcalorie;
     $('#deleteId').val(id);
     $('#dataDelete').on('show.bs.modal', function(e) {
       var modal = $(this);
-      modal.find('#tgtdate').val(tgtdate);
-      modal.find('#tgttimezone').val(tgttimezone);
-      modal.find('#tgtitem').val(tgtitem);
-      modal.find('#tgtcalorie').val(tgtcalorie);
-    })
+      modal.find('#dtgtdate').val(tgtdate);
+      modal.find('#dtgttimezone').val(tgttimezone);
+      modal.find('#dtgtcategory').val(tgtcategory);
+      modal.find('#dtgtitem').val(tgtitem);
+      modal.find('#dtgtcalorie').val(tgtcalorie);
+    });
   }
 
   $('.datepicker').datepicker({
@@ -141,120 +199,157 @@ if(isset($searchword) && !empty($searchword)){
 </html>
 <!-- 新規作成モーダルダイアログ -->
 <div class="modal fade" id="dataCreate" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-<div class="modal-dialog" role="document">
-<div class="modal-content">
-  <div class="modal-header">
-    <h5 class="modal-title" id="exampleModalLabel">新規作成</h5>
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-      <span aria-hidden="true">&times;</span>
-    </button>
-  </div>
-  <form method="post" action="{{route('calorie.store')}}" enctype="multipart/form-data">
-    @csrf
-    <div class="modal-body">
-      <div class="mb-1">
-        <span>日付</span>
-        <input type="text" id="tgtdate" name="tgtdate">
-      </div>
-      <div class="mb-1">
-        <span>時間</span>
-        <input type="text" id="tgttimezone" name="tgttimezone">
-      </div>
-      <div class="mb-1">
-        <span>項目</span>
-        <input type="text" id="tgtitem" name="tgtitem">
-      </div>
-      <div class="mb-1">
-        <span>値段</span>
-        <input type="text" id="tgtcalorie" name="tgtcalorie">
-      </div>
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">新規作成</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post" action="{{route('calorie.store')}}" class="form-inline" enctype="multipart/form-data" autocomplete="off">
+                @csrf
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group mb-1">
+                            <span class="col-2">日付</span>
+                            <input type="text" class="datepicker datepicker-dropdown" id="tgtdate" name="tgtdate">
+                        </div>
+                        <div class="form-group mb-1">
+                            <span class="col-2">時間帯</span>
+                                <select id="utgttimezone" name="tgttimezone" class="browser-default custom-select">
+                                <option value="0">朝</option>
+                                <option value="1">昼</option>
+                                <option value="2">夜</option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-1">
+                            <span class="col-2">種類</span>
+                                <select id="tgtcategory" name="tgtcategory" class="browser-default custom-select">
+                                    <?php echo $cate_data; ?>
+                                </select>
+                        </div>
+                        <div class="form-group mb-1">
+                            <span class="col-2">項目</span>
+                            <input type="text" id="utgtitem" name="tgtitem" class="form-control">
+                        </div>
+                        <div class="form-group mb-1">
+                            <span class="col-2">熱量</span>
+                            <input type="text" id="utgtcalorie" name="tgtcalorie" class="form-control">
+                        </div>
+
+                        <div class="modal-footer d-flex justify-content-center">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">閉じる</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-secondary" data-dismiss="modal">閉じる</button>
-      <button type="submit" class="btn btn-primary">保存</button>
-    </div>
-</form>
-</div>
-</div>
 </div>
 <!-- 編集モーダルダイアログ -->
 <div class="modal fade" id="dataUpdate" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-<div class="modal-dialog" role="document">
-<div class="modal-content">
-  <div class="modal-header">
-    <h5 class="modal-title" id="exampleModalLabel">編集</h5>
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-      <span aria-hidden="true">&times;</span>
-    </button>
-  </div>
-  <form method="post" action="{{route('calorie.update')}}" enctype="multipart/form-data">
-    @csrf
-    <div class="modal-body">
-        <div class="mb-1">
-          <span>日付</span>
-          <input type="text" id="tgtdate" name="tgtdate">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">編集</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post" action="{{route('calorie.update')}}" class="form-inline" enctype="multipart/form-data" autocomplete="off">
+                @csrf
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group mb-1">
+                            <span class="col-2">日付</span>
+                            <input type="text" class="datepicker datepicker-dropdown" id="utgtdate" name="tgtdate">
+                        </div>
+                        <div class="form-group mb-1">
+                            <span class="col-2">時間</span>
+                                <select id="utgttimezone" name="tgttimezone" class="browser-default custom-select">
+                                <option value="0">朝</option>
+                                <option value="1">昼</option>
+                                <option value="2">夜</option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-1">
+                            <span class="col-2">種類</span>
+                                <select id="utgtcategory" name="tgtcategory" class="browser-default custom-select">
+                                    <?php echo $cate_data; ?>
+                                </select>
+                        </div>
+                        <div class="form-group mb-1">
+                            <span class="col-2">項目</span>
+                            <input type="text" id="utgtitem" name="tgtitem" class="form-control">
+                        </div>
+                        <div class="form-group mb-1">
+                            <span class="col-2">熱量</span>
+                            <input type="text" id="utgtcalorie" name="tgtcalorie" class="form-control">
+                        </div>
+
+                        <input type="hidden" name="updateId" id="updateId" value="">
+                        <div class="modal-footer d-flex justify-content-center">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">閉じる</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
         </div>
-        <div class="mb-1">
-          <span>時間</span>
-          <input type="text" id="tgttimezone" name="tgttimezone">
-        </div>
-        <div class="mb-1">
-          <span>項目</span>
-          <input type="text" id="tgtitem" name="tgtitem">
-        </div>
-        <div class="mb-1">
-          <span>値段</span>
-          <input type="text" id="tgtcalorie" name="tgtcalorie">
-        </div>
-      </div>
-      <input type="hidden" name="updateId" id="updateId" value="">
-    <div class="modal-footer">
-      <button type="button" class="btn btn-secondary" data-dismiss="modal">閉じる</button>
-      <button type="submit" class="btn btn-primary">保存</button>
     </div>
-</form>
-</div>
-</div>
 </div>
 <!-- 削除モーダルダイアログ -->
-<div class="modal fade" id="dataDelete" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-<div class="modal-dialog" role="document">
-<div class="modal-content">
-  <div class="modal-header">
-    <h5 class="modal-title" id="exampleModalLabel">削除</h5>
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-      <span aria-hidden="true">&times;</span>
-    </button>
-  </div>
-  <form method="post" action="{{route('calorie.destroy')}}" enctype="multipart/form-data">
-    @csrf
-    <div class="modal-body">
-        <div class="modal-body">
-            <div class="mb-1">
-              <span>日付</span>
-              <input type="text" id="tgtdate" name="tgtdate" disabled="readonly">
+<div class="modal fade" id="dataDelete" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" autocomplete="off">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">削除</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+                </button>
             </div>
-            <div class="mb-1">
-              <span>時間</span>
-              <input type="text" id="tgttimezone" name="tgttimezone" disabled="readonly">
-            </div>
-            <div class="mb-1">
-              <span>項目</span>
-              <input type="text" id="tgtitem" name="tgtitem" disabled="readonly">
-            </div>
-            <div class="mb-1">
-              <span>値段</span>
-              <input type="text" id="tgtcalorie" name="tgtcalorie" disabled="readonly">
-            </div>
+            <form method="post" action="{{route('calorie.destroy')}}" class="form-inline" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group mb-0">
+                            <div class="col-2">日付</div>
+                            <input type="text" id="dtgtdate" name="tgtdate"  class="form-control" disabled="readonly">
+                        </div>
+                        <div class="form-group mb-0">
+                            <div class="col-2">時間</div>
+                            <select name="tgttimezone" id="dtgttimezone" class="browser-default custom-select" disabled="readonly">
+                                <option value="0">朝</option>
+                                <option value="1">昼</option>
+                                <option value="2">夜</option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-1">
+                            <span class="col-2">種類</span>
+                                <select id="dtgtcategory" name="tgtcategory" class="browser-default custom-select" disabled="readonly">
+                                    <?php echo $cate_data; ?>
+                                </select>
+                        </div>
+                        <div class="form-group mb-0">
+                            <div class="col-2">項目</div>
+                            <input type="text" id="dtgtitem" name="tgtitem" class="form-control" disabled="readonly">
+                        </div>
+                        <div class="form-group mb-0">
+                            <div class="col-2">熱量</div>
+                            <input type="text" id="dtgtcalorie" name="tgtcalorie" class="form-control" disabled="readonly">
+                        </div>
+
+                        <input type="hidden" name="deleteId" id="deleteId" value="">
+                        <div class="modal-footer d-flex justify-content-center">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">閉じる</button>
+                            <button type="submit" class="btn btn-danger">削除</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
-    <input type="hidden" name="deleteId" id="deleteId" value="">
-    <div class="modal-footer">
-      <button type="button" class="btn btn-secondary" data-dismiss="modal">閉じる</button>
-      <button type="submit" class="btn btn-danger">削除</button>
-    </div>
-</form>
-</div>
-</div>
 </div>
 @endsection
