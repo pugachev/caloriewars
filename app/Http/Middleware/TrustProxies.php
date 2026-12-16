@@ -12,7 +12,10 @@ class TrustProxies extends Middleware
      *
      * @var array<int, string>|string|null
      */
-    protected $proxies;
+    // リバースプロキシ(ホストのnginx)を信頼し、X-Forwarded-Proto 等を反映する。
+    // これにより request()->url() 等が https を返し、ページネーション等のURLもhttpsになる。
+    // コンテナはnginx経由のみ受信(8090は外部非公開)のため '*' で安全。
+    protected $proxies = '*';
 
     /**
      * The headers that should be used to detect proxies.
