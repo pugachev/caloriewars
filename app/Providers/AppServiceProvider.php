@@ -8,6 +8,7 @@ use Illuminate\Support\Collection; //追記
 use Illuminate\Pagination\LengthAwarePaginator; //追記
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,6 +29,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // 本番(リバースプロキシ+HTTPS)では asset()/url() を https で生成する
+        // （nginx越しだとリクエストがhttp扱いになり混在コンテンツになるため）
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         Paginator::useBootstrap();
         View::composer('*', function ($view) {
             // カテゴリデータの生成
