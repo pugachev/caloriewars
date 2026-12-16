@@ -56,8 +56,9 @@
                     <div class="hm-cell hm-empty"></div>
                 @else
                     @php $c = $data[$date] ?? null; @endphp
-                    <div class="hm-cell {{ $hmCellClass($c) }}"
-                         title="{{ $date }}{{ $c !== null ? ' : ' . number_format($c) . ' kcal' : ' : 記録なし' }}"></div>
+                    <a href="{{ url('/calorie/show/'.$date) }}"
+                       class="hm-cell {{ $hmCellClass($c) }}"
+                       title="{{ $date }}{{ $c !== null ? ' : ' . number_format($c) . ' kcal' : ' : 記録なし' }}"></a>
                 @endif
             @endforeach
         </div>

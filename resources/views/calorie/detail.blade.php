@@ -61,10 +61,16 @@ foreach($categories as $val){
 
   <div class="mx-auto col-12" style="text-align:center;">
 
+  <div class="d-flex justify-content-center align-items-center mb-2" style="gap:8px;">
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="copySelectedBtn">📋 選択項目をコピー</button>
+      <span class="text-muted small" id="copyHint"></span>
+  </div>
+
   <div class="table-responsive-sm text-nowrap">
       <table class="table table-striped">
           <thead>
               <tr>
+                  <th class="text-center"><input type="checkbox" id="copyCheckAll"></th>
                   <th class="text-center">#</th>
                   <th class="text-center">日付</th>
                   <th class="text-center">時間帯</th>
@@ -80,6 +86,7 @@ foreach($categories as $val){
               if(isset($results) && !empty($results)){
                 foreach($results as $result){
                     echo '<tr>';
+                    echo '<td class="text-center"><input type="checkbox" class="copy-row" data-category="'.$result->cateid.'" data-item="'.htmlspecialchars($result->tgtitem ?? '', ENT_QUOTES).'" data-calorie="'.$result->tgtcalorie.'" data-catename="'.htmlspecialchars($result->catename ?? '', ENT_QUOTES).'"></td>';
                     echo '<td>' . $result->id.'</td>';
                     echo '<td>' . date('Y-m-d',strtotime($result->tgtdate)).'</td>';
                     if($result->tgttimezone==0){
@@ -193,6 +200,43 @@ foreach($categories as $val){
     // オプションを設定
     language:'ja', // 日本語化
     format: 'yyyy/mm/dd', // 日付表示をyyyy/mm/ddにフォーマット
+  });
+
+  // 全選択チェックボックス
+  $('#copyCheckAll').on('change', function(){
+      $('.copy-row').prop('checked', $(this).prop('checked'));
+  });
+
+  // 選択した項目（カテゴリ・項目・熱量）をクリップボードへコピー
+  // 摂取熱量モーダルの「貼り付け」で読み取れるJSON形式で保存する。
+  $('#copySelectedBtn').on('click', async function(){
+      const items = [];
+      $('.copy-row:checked').each(function(){
+          items.push({
+              category: String($(this).attr('data-category')),
+              item:     String($(this).attr('data-item') || ''),
+              calorie:  String($(this).attr('data-calorie')),
+              catename: String($(this).attr('data-catename') || '')
+          });
+      });
+      const $hint = $('#copyHint');
+      if (items.length === 0){ $hint.text('項目を選択してください'); return; }
+      const json = JSON.stringify(items);
+      try {
+          await navigator.clipboard.writeText(json);
+          $hint.text(items.length + '件をコピーしました');
+      } catch(e){
+          // 非HTTPS環境向けのフォールバック
+          const ta = document.createElement('textarea');
+          ta.value = json;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus(); ta.select();
+          try { document.execCommand('copy'); $hint.text(items.length + '件をコピーしました'); }
+          catch(e2){ $hint.text('コピーに失敗しました'); }
+          document.body.removeChild(ta);
+      }
   });
 </script>
 </body>

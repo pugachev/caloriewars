@@ -49,27 +49,6 @@
                     <li class="nav-item active">
                         <a class="nav-link" href="#" data-toggle="modal" data-target="#store_physical_info">運動量・体重</a>
                     </li>
-                    <li class="nav-item dropdown active" style="width: 115px;">
-                        <a class="nav-link dropdown-toggle" href="#" id="maxCheckDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            MAXチェック
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="maxCheckDropdown">
-                            <a class="dropdown-item" href="#" data-toggle="modal" data-target="#openMaxCalorieModal">カロリー最大値</a>
-                            <a class="dropdown-item" href="#" data-toggle="modal" data-target="#openMaxStepsModal">歩数最大値</a>
-                            <a class="dropdown-item" href="#" data-toggle="modal" data-target="#openMaxDistanceModal">歩行距離最大値</a>
-                        </div>
-                    </li>
-                    <li class="nav-item dropdown active" style="width:190px;">
-                        <a class="nav-link dropdown-toggle" href="#" id="graphDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            グラフ種類
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="graphDropdown">
-                            <a class="dropdown-item" href="{{route('calorie.makegraph')}}">摂取カロリーと確定体重</a>
-                            <a class="dropdown-item" href="{{route('calorie.makegraph2')}}">歩数と歩行距離</a>
-                            <a class="dropdown-item" href="{{route('calorie.makegraph3')}}">歩数と歩行時間</a>
-                            <a class="dropdown-item" href="{{route('calorie.makegraph4')}}">歩数と確定体重</a>
-                        </div>
-                    </li>
                 </ul>
             </div>
         </nav>
@@ -117,6 +96,12 @@
                             <div class="form-group mb-1">
                                 <span class="col-2">熱量</span>
                                 <input type="text" id="utgtcalorie" name="tgtcalorie" class="form-control">
+                            </div>
+
+                            <div class="w-100 mt-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" id="pasteFoodsBtn">📋 貼り付け</button>
+                                <span class="text-muted small ml-1" id="pasteFoodsHint"></span>
+                                <div class="d-flex flex-wrap mt-1" id="pastedFoods"></div>
                             </div>
 
                             @isset($frequentFoods)
@@ -170,7 +155,8 @@
                             <div class="form-group mb-1">
                                 <span class="col-2">種類</span>
                                     <select name="tgtcategory" id="phys_tgtcategory" class="browser-default custom-select">
-                                        <?php echo $physical_cate_data ?? ''; ?>
+                                        <option value="205">ステッパー</option>
+                                        <option value="204">確定熱量</option>
                                     </select>
                             </div>
                             <div class="form-group mb-1">
@@ -365,6 +351,40 @@
                 const $modal = $('#store_physical_info');
                 $modal.find('select[name="tgtcategory"]').val('205');
                 $modal.find('input[name="tgtcalorie"]').val($(this).data('value'));
+            });
+
+            // クリップボードから貼り付け（摂取熱量）
+            // 詳細画面でコピーした「カテゴリ・項目・熱量」をチップとして表示し、
+            // タップで入力欄へ反映する（.food-chip の既存ハンドラを再利用）。
+            $('#pasteFoodsBtn').on('click', async function() {
+                const $hint = $('#pasteFoodsHint');
+                const $box  = $('#pastedFoods');
+                try {
+                    const text = await navigator.clipboard.readText();
+                    let items = JSON.parse(text);
+                    if (!Array.isArray(items)) items = [items];
+                    $box.empty();
+                    let n = 0;
+                    items.forEach(function(it) {
+                        if (it == null) return;
+                        const cat  = it.category != null ? it.category : '';
+                        const item = it.item     != null ? it.item     : '';
+                        const cal  = it.calorie  != null ? it.calorie  : '';
+                        const name = it.catename != null ? it.catename : '';
+                        const label = (name || '') + (item ? '・' + item : '') + ' ' + cal + 'kcal';
+                        const $btn = $('<button type="button" class="btn btn-outline-info btn-sm mr-1 mb-1 food-chip"></button>')
+                            .attr('data-category', cat)
+                            .attr('data-item', item)
+                            .attr('data-calorie', cal)
+                            .text(label);
+                        $box.append($btn);
+                        n++;
+                    });
+                    $hint.text(n > 0 ? (n + '件を貼り付けました（タップで反映）') : '貼り付けできる項目がありません');
+                } catch (e) {
+                    $hint.text('クリップボードを読み取れませんでした（HTTPS環境が必要です）');
+                    console.error(e);
+                }
             });
 
             // 日付フォーマット関数

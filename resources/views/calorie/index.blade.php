@@ -143,10 +143,6 @@ foreach($physical_categories as $val){
                             <th class="text-center d-none d-md-table-cell">週番号</th>
                             <th class="text-center">日付</th>
                             <th class="text-center d-none d-lg-table-cell">摂取熱量合計</th>
-                            <th class="text-center">歩行時間</th>
-                            <th class="text-center">歩数</th>
-                            <th class="text-center">歩行距離</th>
-                            <th class="text-center d-none d-lg-table-cell">確定体重</th>
                             <th class="text-center">ステッパー</th>
                             <th class="text-center d-none d-lg-table-cell">確定運動量</th>
                             <th class="text-center d-none d-lg-table-cell">確定摂取熱量</th>
@@ -168,10 +164,6 @@ foreach($physical_categories as $val){
                                     @endif
                                 </td>
                                 <td class="text-center d-none d-lg-table-cell">{{ $result->sumcolorie ?? 0 }}</td>
-                                <td class="text-center">{{ $result->walking_time ?? 0 }}</td>
-                                <td class="text-center">{{ $result->walking_steps ?? 0 }}</td>
-                                <td class="text-center">{{ $result->walking_distance ?? 0 }}</td>
-                                <td class="text-center d-none d-lg-table-cell">{{ $result->confirmed_weight ?? 0 }}</td>
                                 <td class="text-center">{{ $result->stepper_count ?? 0 }}</td>
                                 <td class="text-center d-none d-lg-table-cell">{{ $result->confirmed_physical_calorie ?? 0 }}</td>
                                 <td class="text-center d-none d-lg-table-cell">{{ $result->confirmed_calorie ?? 0 }}</td>
