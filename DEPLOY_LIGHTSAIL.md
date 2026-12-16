@@ -63,11 +63,36 @@ Lightsail コンソールの「ネットワーキング」で **TCP 8090** を�
 
 ---
 
+## 9. HTTPS化（moneybattle と同じ方式: ホスト nginx + Let's Encrypt + DuckDNS）
+このサーバは **ホストの nginx** が 80/443 を保持し、ドメインごとに
+`127.0.0.1:ポート` へリバースプロキシしている（moneybattle/openseat/sobriety と同構成）。
+caloriewars も同じ流儀で `caloriewars.duckdns.org → 127.0.0.1:8090` を追加する。
+
+```bash
+# (1) DuckDNS で caloriewars サブドメインを作成し、Lightsail の公開IP(18.179.147.7)に向ける
+#     （DuckDNSサイトで subdomain=caloriewars を追加 / 既存の更新スクリプトにも追記）
+#     反映確認:
+dig +short caloriewars.duckdns.org    # 18.179.147.7 が返ればOK
+
+# (2) nginx サイト設定を配置（リポジトリ内のサンプルを使用）
+sudo cp /home/ubuntu/caloriewars/docker/nginx/caloriewars.conf /etc/nginx/sites-available/caloriewars
+sudo ln -s /etc/nginx/sites-available/caloriewars /etc/nginx/sites-enabled/caloriewars
+sudo nginx -t && sudo systemctl reload nginx
+
+# (3) Let's Encrypt 証明書を発行（certbotが443ブロックとリダイレクトを自動追記）
+sudo certbot --nginx -d caloriewars.duckdns.org
+
+# (4) .env を https に更新して反映
+#     APP_URL=https://caloriewars.duckdns.org
+docker exec -it caloriewars-app php artisan config:clear
+```
+> ※ certbot のHTTP-01チャレンジは nginx(80) が応答するため、(3)実行時点で
+>   DuckDNSが正しいIPに解決している必要がある（(1)を先に済ませること）。
+
 ## 補足
 - **クリップボードの貼り付け機能**（詳細画面→摂取熱量モーダル）は、ブラウザの
   `navigator.clipboard` が **HTTPS もしくは localhost でのみ動作**する。
-  IP:8090 の素のHTTPでは「コピー」はフォールバックで動くが「貼り付け」は
-  動かない場合があるため、常用するなら **ドメイン+HTTPS(リバースプロキシ/Let's Encrypt)** を推奨。
+  上記9でHTTPS化すれば「貼り付け」も問題なく動作する。
 - DBを入れ直す場合はボリュームごと削除してから再起動する:
   ```bash
   docker compose -f docker-compose.lightsail.yml down
