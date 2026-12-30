@@ -25,16 +25,18 @@ foreach($physical_categories as $val){
 }
 ?>
 
+<!-- PCでは最大900pxで中央寄せ（moneybattleと同じ幅） -->
+<div class="calorie-page">
 <div class="mx-auto col-12" style="text-align:center;">
     <div><h3>食べすぎやろ</h3></div>
     <div><h4><small>目標:<strong>1450kcal</strong></small></h4></div>
 </div>
 
 <!-- 週次バジェット・ストリークのダッシュボード -->
-<div class="px-5 mb-3">
+<div class="px-5 px-md-3 mb-3">
     <div class="row">
         <!-- 今週の予算 -->
-        <div class="col-md-5 mb-2">
+        <div class="col-md-4 mb-2">
             <div class="card h-100">
                 <div class="card-body py-2">
                     <div class="text-muted small">今週の予算（第{{ $currentWeek }}週）</div>
@@ -74,7 +76,7 @@ foreach($physical_categories as $val){
             </div>
         </div>
         <!-- 今週の達成日数 -->
-        <div class="col-md-3 mb-2">
+        <div class="col-md-4 mb-2">
             <div class="card h-100">
                 <div class="card-body py-2">
                     <div class="text-muted small">今週の達成</div>
@@ -88,8 +90,8 @@ foreach($physical_categories as $val){
     </div>
 </div>
 
-<!-- タブ全体をpx-5で囲む -->
-<div class="px-5">
+<!-- タブ全体を余白付きで囲む -->
+<div class="px-5 px-md-3">
     <!-- タブナビゲーション -->
     <ul class="nav nav-tabs" id="yearTabs" role="tablist">
         @foreach ($yearlyData as $year => $items)
@@ -129,7 +131,7 @@ foreach($physical_categories as $val){
              aria-labelledby="y{{ $year }}-tab">
 
             <!-- 達成度ヒートマップ（草カレンダー） -->
-            <div class="px-5 mt-3">
+            <div class="px-5 px-md-3 mt-3">
                 @include('calorie.partials.heatmap', [
                     'year' => $year,
                     'data' => $heatmapData[$year] ?? [],
@@ -140,7 +142,7 @@ foreach($physical_categories as $val){
 </div>
 
 <!-- 月カレンダー（前月/翌月で ?ym=YYYY-MM を切替） -->
-<div class="px-2 px-md-5 mt-4">
+<div class="px-2 px-md-3 mt-4">
     <div class="d-flex justify-content-between align-items-center mb-2">
         <a class="btn btn-outline-secondary btn-sm" href="{{ url('/calorie') }}?ym={{ $prevYm }}">前月</a>
         <h4 class="mb-0">{{ $calYear }}年{{ str_pad($calMonth, 2, '0', STR_PAD_LEFT) }}月</h4>
@@ -185,6 +187,7 @@ foreach($physical_categories as $val){
     <div class="text-muted small mt-1">
         上段：摂取熱量合計／下段：確定摂取熱量（<span style="color:#e05252;font-weight:bold;">赤字</span>＝0超）　マスをタップでその日の熱量詳細へ
     </div>
+</div>
 </div>
 <script type="text/javascript">
     $(function(){
@@ -314,6 +317,12 @@ foreach($physical_categories as $val){
       .no-bullets {
           list-style-type: none;
           padding-left: 0; /* インデントを削除する場合 */
+      }
+
+      /* 画面全体の幅 */
+      .calorie-page {
+          max-width: 900px;
+          margin: 0 auto;
       }
 
       /* 達成度ヒートマップ（草カレンダー） */
