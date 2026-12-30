@@ -140,7 +140,7 @@ foreach($physical_categories as $val){
 </div>
 
 <!-- 月カレンダー（前月/翌月で ?ym=YYYY-MM を切替） -->
-<div class="px-5 mt-4">
+<div class="px-2 px-md-5 mt-4">
     <div class="d-flex justify-content-between align-items-center mb-2">
         <a class="btn btn-outline-secondary btn-sm" href="{{ url('/calorie') }}?ym={{ $prevYm }}">前月</a>
         <h4 class="mb-0">{{ $calYear }}年{{ str_pad($calMonth, 2, '0', STR_PAD_LEFT) }}月</h4>
@@ -368,7 +368,7 @@ foreach($physical_categories as $val){
       }
       .cal__row {
           display: grid;
-          grid-template-columns: repeat(7, 1fr);
+          grid-template-columns: repeat(7, minmax(0, 1fr)); /* 数字の桁数に関係なく7列を均等幅にする */
       }
       .cal__cell {
           border-right: 1px solid #eee;
@@ -402,5 +402,10 @@ foreach($physical_categories as $val){
       .cal-sat { color: blue; }
       .cal__day.cal-sun .cal__num { color: red; }
       .cal__day.cal-sat .cal__num { color: blue; }
+      /* スマホでは数字が収まるよう余白と文字を小さくする */
+      @media (max-width: 767.98px) {
+          .cal__day { min-height: 68px; padding: 4px 3px; }
+          .cal__sum, .cal__conf { font-size: 0.75rem; }
+      }
   </style>
 @endsection
