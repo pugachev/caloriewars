@@ -167,7 +167,7 @@ class CalorieController extends Controller
 
         // ---- 月カレンダー（?ym=YYYY-MM、未指定なら当月。前月/翌月はこのパラメータで切替） ----
         $ymParam = request()->query('ym');
-        $monthBase = (is_string($ymParam) && preg_match('/^\d{4}-\d{2}$/', $ymParam))
+        $monthBase = (is_string($ymParam) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $ymParam))
             ? $ymParam . '-01'
             : date('Y-m-01');
         $calYear  = (int) date('Y', strtotime($monthBase));
