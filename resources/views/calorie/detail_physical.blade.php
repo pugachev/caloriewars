@@ -17,6 +17,7 @@ foreach($physical_categories as $val){
 
 <div class="mx-auto col-12" style="text-align:center;">
     <div><h3>運動量・体重</h3></div>
+    @include('calorie.partials.detail_tabs', ['active' => 'physical'])
     <div class="d-flex justify-content-between align-items-center">
     <a href="{{ route('calorie.showphysical', ['tgtdate' => \Carbon\Carbon::parse($tgtdate)->subDay()->format('Y-m-d')]) }}" class="btn btn-secondary">前日</a>
         <h4>
