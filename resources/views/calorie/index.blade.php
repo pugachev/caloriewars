@@ -116,7 +116,7 @@ foreach($physical_categories as $val){
     </ul>
 </div>
 
-<!-- タブコンテンツ -->
+<!-- タブコンテンツ（年間の草グラフ） -->
 <div class="tab-content" id="yearTabContent">
     @foreach ($yearlyData as $year => $paginatedItems)
         <div class="tab-pane fade {{
@@ -135,59 +135,56 @@ foreach($physical_categories as $val){
                     'data' => $heatmapData[$year] ?? [],
                 ])
             </div>
-
-            <div class="table-responsive px-5">
-                <table class="table table-hover table-sm table-bordered" style="border-collapse: collapse;">
-                    <thead>
-                        <tr>
-                            <th class="text-center d-none d-md-table-cell">週番号</th>
-                            <th class="text-center">日付</th>
-                            <th class="text-center d-none d-lg-table-cell">摂取熱量合計</th>
-                            <th class="text-center">ステッパー</th>
-                            <th class="text-center d-none d-lg-table-cell">確定運動量</th>
-                            <th class="text-center d-none d-lg-table-cell">確定摂取熱量</th>
-                            <th class="text-center">熱量詳細</th>
-                            <th class="text-center">運動詳細</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($paginatedItems as $result)
-                            <tr>
-                                <td class="text-center d-none d-md-table-cell">{{ $result->weeknum ?? 0 }}</td>
-                                <td class="text-left">
-                                    {{ date('Y-m-d', strtotime($result->tgtdate)) }}
-                                    <span style="color: {{ ($result->weekday ?? '') == '日' ? 'red' : (($result->weekday ?? '') == '土' ? 'blue' : 'inherit') }};">
-                                        ({{ $result->weekday ?? '' }})
-                                    </span>
-                                    @if(isset($result->has_tgtcategory_104) && $result->has_tgtcategory_104)
-                                        <img src="{{ asset('img/beer.png') }}" alt="アルコール" style="width: 20px; height: 20px; margin-left: 5px;">
-                                    @endif
-                                </td>
-                                <td class="text-center d-none d-lg-table-cell">{{ $result->sumcolorie ?? 0 }}</td>
-                                <td class="text-center">{{ $result->stepper_count ?? 0 }}</td>
-                                <td class="text-center d-none d-lg-table-cell">{{ $result->confirmed_physical_calorie ?? 0 }}</td>
-                                <td class="text-center d-none d-lg-table-cell">{{ $result->confirmed_calorie ?? 0 }}</td>
-                                <td class="text-center">
-                                    <a class="btn btn-primary btn-sm" href="{{ url('/calorie/show/'.$result->tgtdate) }}">
-                                        熱量詳細
-                                    </a>
-                                </td>
-                                <td class="text-center">
-                                    <a class="btn btn-success btn-sm" href="{{ url('/calorie/showphysical/'.$result->tgtdate) }}">
-                                        運動詳細
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="d-flex justify-content-center mt-3">
-                {{ $paginatedItems->appends(['year' => $year])->links() }}
-            </div>
         </div>
     @endforeach
+</div>
+
+<!-- 月カレンダー（前月/翌月で ?ym=YYYY-MM を切替） -->
+<div class="px-5 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url('/calorie') }}?ym={{ $prevYm }}">前月</a>
+        <h4 class="mb-0">{{ $calYear }}年{{ str_pad($calMonth, 2, '0', STR_PAD_LEFT) }}月</h4>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url('/calorie') }}?ym={{ $nextYm }}">翌月</a>
+    </div>
+
+    <div class="cal">
+        <div class="cal__row cal__head">
+            <div class="cal__cell cal__cell--head cal-sun">日</div>
+            <div class="cal__cell cal__cell--head">月</div>
+            <div class="cal__cell cal__cell--head">火</div>
+            <div class="cal__cell cal__cell--head">水</div>
+            <div class="cal__cell cal__cell--head">木</div>
+            <div class="cal__cell cal__cell--head">金</div>
+            <div class="cal__cell cal__cell--head cal-sat">土</div>
+        </div>
+        @foreach ($calWeeks as $week)
+            <div class="cal__row">
+                @foreach ($week as $cell)
+                    @php
+                        $cls = 'cal__cell cal__day';
+                        if (!$cell['inMonth']) $cls .= ' is-other';
+                        if ($cell['dow'] === 0) $cls .= ' cal-sun';
+                        if ($cell['dow'] === 6) $cls .= ' cal-sat';
+                        if ($cell['isToday']) $cls .= ' is-today';
+                    @endphp
+                    @if ($cell['inMonth'])
+                        <a href="{{ url('/calorie/show/'.$cell['date']) }}" class="{{ $cls }}">
+                            <span class="cal__num">{{ $cell['day'] }}</span>
+                            @if ($cell['hasData'])
+                                <span class="cal__sum">{{ number_format($cell['sum']) }}</span>
+                                <span class="cal__conf {{ $cell['confirmed'] > 0 ? 'is-over' : '' }}">{{ number_format($cell['confirmed']) }}</span>
+                            @endif
+                        </a>
+                    @else
+                        <div class="{{ $cls }}"><span class="cal__num">{{ $cell['day'] }}</span></div>
+                    @endif
+                @endforeach
+            </div>
+        @endforeach
+    </div>
+    <div class="text-muted small mt-1">
+        上段：摂取熱量合計／下段：確定摂取熱量（<span style="color:#e05252;font-weight:bold;">赤字</span>＝0超）　マスをタップでその日の熱量詳細へ
+    </div>
 </div>
 <script type="text/javascript">
     $(function(){
@@ -362,5 +359,48 @@ foreach($physical_categories as $val){
           margin-top: 6px;
           font-size: 11px;
       }
+
+      /* 月カレンダー */
+      .cal {
+          border: 1px solid #dee2e6;
+          border-radius: 6px;
+          overflow: hidden;
+      }
+      .cal__row {
+          display: grid;
+          grid-template-columns: repeat(7, 1fr);
+      }
+      .cal__cell {
+          border-right: 1px solid #eee;
+          border-bottom: 1px solid #eee;
+      }
+      .cal__row:last-child .cal__cell { border-bottom: none; }
+      .cal__cell:last-child { border-right: none; }
+      .cal__cell--head {
+          text-align: center;
+          padding: 6px 0;
+          font-weight: bold;
+          background: #f7f7f7;
+      }
+      .cal__day {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          min-height: 78px;
+          padding: 4px 6px;
+          text-decoration: none;
+          color: inherit;
+      }
+      a.cal__day:hover { background: #f0f7ff; text-decoration: none; color: inherit; }
+      .cal__day.is-other { background: #fafafa; color: #ccc; }
+      .cal__day.is-today { outline: 2px solid #4a90d9; outline-offset: -2px; }
+      .cal__num { align-self: flex-start; font-weight: bold; }
+      .cal__sum  { font-size: 0.95rem; color: #216e39; }
+      .cal__conf { font-size: 0.95rem; color: #216e39; }
+      .cal__conf.is-over { color: #e05252; font-weight: bold; }
+      .cal-sun { color: red; }
+      .cal-sat { color: blue; }
+      .cal__day.cal-sun .cal__num { color: red; }
+      .cal__day.cal-sat .cal__num { color: blue; }
   </style>
 @endsection

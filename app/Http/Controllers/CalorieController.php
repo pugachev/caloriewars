@@ -165,6 +165,50 @@ class CalorieController extends Controller
             $heatmapData[substr($date, 0, 4)][$date] = $confirmed;
         }
 
+        // ---- 月カレンダー（?ym=YYYY-MM、未指定なら当月。前月/翌月はこのパラメータで切替） ----
+        $ymParam = request()->query('ym');
+        $monthBase = (is_string($ymParam) && preg_match('/^\d{4}-\d{2}$/', $ymParam))
+            ? $ymParam . '-01'
+            : date('Y-m-01');
+        $calYear  = (int) date('Y', strtotime($monthBase));
+        $calMonth = (int) date('n', strtotime($monthBase));
+        $prevYm   = date('Y-m', strtotime($monthBase . ' -1 month'));
+        $nextYm   = date('Y-m', strtotime($monthBase . ' +1 month'));
+
+        // 日付 => [摂取熱量合計, 確定摂取熱量]（calories 記録のある日のみ）
+        $sumByDate = [];
+        foreach ($merged_data as $r) {
+            $sumByDate[$r->tgtdate] = [
+                'sum'       => intval($r->sumcolorie),
+                'confirmed' => intval($r->confirmed_calorie),
+            ];
+        }
+
+        // グリッド範囲（日曜始まり〜土曜終わり）で週配列を構築
+        $monthStart = $monthBase;
+        $monthEnd   = date('Y-m-t', strtotime($monthBase));
+        $gridStart  = date('Y-m-d', strtotime($monthStart . ' -' . date('w', strtotime($monthStart)) . ' days'));
+        $gridEnd    = date('Y-m-d', strtotime($monthEnd . ' +' . (6 - (int) date('w', strtotime($monthEnd))) . ' days'));
+
+        $calWeeks = [];
+        $week     = [];
+        for ($d = $gridStart; $d <= $gridEnd; $d = date('Y-m-d', strtotime($d . ' +1 day'))) {
+            $week[] = [
+                'date'      => $d,
+                'day'       => (int) date('j', strtotime($d)),
+                'dow'       => (int) date('w', strtotime($d)), // 0=日, 6=土
+                'inMonth'   => date('Y-m', strtotime($d)) === date('Y-m', strtotime($monthBase)),
+                'isToday'   => $d === $today,
+                'hasData'   => isset($sumByDate[$d]),
+                'sum'       => $sumByDate[$d]['sum'] ?? null,
+                'confirmed' => $sumByDate[$d]['confirmed'] ?? null,
+            ];
+            if (count($week) === 7) {
+                $calWeeks[] = $week;
+                $week       = [];
+            }
+        }
+
         // ---- 入力モーダル用の頻出データ（直近90日） ----
         $recentFrom = date('Y-m-d', strtotime('-90 days'));
 
@@ -261,6 +305,13 @@ class CalorieController extends Controller
             'currentStreak'       => $currentStreak,
             'bestStreak'          => $bestStreak,
             'heatmapData'         => $heatmapData,
+            // 月カレンダー
+            'calWeeks'            => $calWeeks,
+            'calYear'             => $calYear,
+            'calMonth'            => $calMonth,
+            'prevYm'              => $prevYm,
+            'nextYm'              => $nextYm,
+            'todayStr'            => $today,
             // 入力モーダル用の頻出データ
             'frequentFoods'       => $frequentFoods,
             'frequentSteppers'    => $frequentSteppers,
